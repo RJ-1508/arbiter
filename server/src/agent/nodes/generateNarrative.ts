@@ -1,10 +1,14 @@
 import { GraphState } from "../state.js";
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 import { NARRATIVE_SYSTEM_PROMPT } from "../prompts/narrative.js";
+import seedData from "../../content/adventure.seed.json" with { type: "json" };
 
 const model = new ChatGoogleGenerativeAI({
-  model: "gemini-2.5-flash",
+  model: "gemini-3.5-flash-lite",
   temperature: 0.8,
+  maxRetries: 1,
+  // MINIMAL is valid for Gemini 3.x but missing from @langchain/google-genai types
+  thinkingConfig: { thinkingLevel: "MINIMAL" as "LOW" },
 });
 
 export async function generateNarrative(state: typeof GraphState.State) {
@@ -26,6 +30,28 @@ function buildNarrativePrompt(state: typeof GraphState.State): string {
 
   const loc = loadedState.currentLocation;
   lines.push(`Location: ${loc.name} — ${loc.description}`);
+
+  const exitKeys = Object.keys((loc.exits ?? {}) as Record<string, string>);
+  lines.push(`Exits: ${exitKeys.join(", ") || "none"}`);
+
+  const npcsHere = loadedState.npcs
+    .filter((n: any) => n.locationId === loc.id)
+    .map((n: any) => n.name);
+  lines.push(`Characters here: ${npcsHere.join(", ") || "none"}`);
+
+  const held = new Set(
+    (loadedState.inventory as any[]).map((i) =>
+      (i.name as string).trim().toLowerCase(),
+    ),
+  );
+  const loot = Array.isArray(loc.lootTable) ? (loc.lootTable as any[]) : [];
+  const itemsHere = loot
+    .map((e) => seedData.items.find((i) => i.key === e?.itemKey)?.name)
+    .filter(
+      (name): name is string =>
+        !!name && !held.has(name.trim().toLowerCase()),
+    );
+  lines.push(`Items here: ${itemsHere.join(", ") || "none"}`);
 
   const results = toolResults as any[];
   lines.push(`Mechanical outcome: ${summarizeOutcome(results)}`);

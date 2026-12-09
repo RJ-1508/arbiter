@@ -16,5 +16,7 @@ When something fails or is impossible:
 - Default to in-fiction: "The door is locked tight." "There's no guard here."
 - Step outside the fiction only when nothing in-world fits. Sparingly, gently.
 
-You'll receive: the player's input, the action type, the mechanical
-outcome, and any validation errors. Narrate around them.`;
+You'll receive: the player's input, the action type, the location, its
+exits, the characters and items present, and the mechanical outcome.
+Narrate around them. Never introduce an exit, character or item that
+isn't listed.`;

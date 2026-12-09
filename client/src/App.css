@@ -13,15 +13,26 @@
 .sidebar {
   position: relative;
   z-index: 40;
-  background: linear-gradient(
-    to right,
-    rgba(28, 22, 14, 0) 0%,
-    rgba(28, 22, 14, 0.92) 25%,
-    rgba(36, 28, 18, 0.97) 100%
-  );
-  padding: 36px 22px 36px 30px;
+  background: linear-gradient(165deg, #211a11 0%, #191308 55%, #14100a 100%);
+  box-shadow:
+    inset 0 0 70px rgba(0, 0, 0, 0.55),
+    inset 1px 0 8px rgba(0, 0, 0, 0.4);
+  border-left: 1px solid rgba(201, 164, 76, 0.12);
+  padding: 36px 22px;
   color: var(--parchment-dim);
   font-size: 14.5px;
+}
+.sidebar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='340'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.055' numOctaves='5' seed='7' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  background-size: 340px 340px, 160px 160px;
+  opacity: 0.4;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
 }
 .sidebar h3 {
   font-family: var(--font-display);
@@ -36,14 +47,13 @@
 
 .narration {
   font-family: var(--font-body);
-  font-size: 1.1rem;
+  font-size: 0.98rem;
   line-height: 1.85;
   color: var(--manuscript-ink);
   margin: 0 0 20px;
 }
 .player-command {
   font-family: var(--font-body);
-  font-style: italic;
   color: var(--manuscript-ink-dim);
   font-size: 1.05rem;
   margin: 0 0 20px;
@@ -56,13 +66,17 @@
   background: none;
   border: none;
   outline: none;
-  font-family: var(--font-body);
-  font-style: italic;
+  font-family: "Cormorant", serif;
   font-size: 1.05rem;
   color: var(--manuscript-ink);
-  caret-color: var(--manuscript-ink-dim);
+  caret-color: var(--manuscript-ink);
   padding-left: 1.5em;
   line-height: 1.85;
+}
+.command-input::placeholder {
+  color: var(--manuscript-ink-dim);
+  font-style: italic;
+  opacity: 1;
 }
 .command-input-wrapper {
   position: relative;
@@ -72,22 +86,144 @@
   position: absolute;
   left: 0;
   font-family: var(--font-mono);
-  color: var(--manuscript-ink-dim);
-  opacity: 0.5;
+  color: var(--manuscript-ink);
   pointer-events: none;
 }
 
+/* Ink-bleed reveal: a soft ink halo tightens as the text sharpens — paint-only, no reflow */
 .narration-enter {
   opacity: 0;
   filter: blur(3px);
   transform: translateY(4px);
+  text-shadow: 0 0 2px currentColor, 0 0 7px currentColor;
 }
 .narration-revealed {
   opacity: 1;
   filter: blur(0);
   transform: translateY(0);
+  text-shadow: 0 0 0 transparent, 0 0 0 transparent;
   transition:
-    opacity 0.5s ease,
-    filter 0.5s ease,
-    transform 0.5s ease;
+    opacity 2.5s ease,
+    filter 2.5s ease,
+    transform 2.5s ease,
+    text-shadow 2.2s ease-out;
+}
+
+.title-content {
+  transition: opacity 1.5s ease, filter 1.5s ease;
+  text-align: center;
+}
+.title-content .narration {
+  font-size: 1.3rem;
+}
+.title-content ul {
+  list-style: none;
+  padding: 0;
+}
+.title-content li + li {
+  margin-top: 12px;
+}
+.title-content.fading {
+  opacity: 0;
+  filter: blur(4px);
+}
+
+.start-button {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--manuscript-ink);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(42, 35, 24, 0.5);
+  letter-spacing: 0.05em;
+  transition: color 0.3s ease, border-color 0.3s ease;
+  margin-top: 32px;
+  display: inline-block;
+}
+.start-button:hover {
+  color: var(--manuscript-ink);
+  border-bottom-color: rgba(42, 35, 24, 0.9);
+}
+.start-button:disabled {
+  cursor: default;
+  pointer-events: none;
+}
+
+/* Start-game gust: the flames get blown — stronger wave displacement + a sway, no brightness surge.
+   The filter is static (CSS can't interpolate filter lists containing url()); only transform/opacity animate. */
+.candle-flare {
+  filter: blur(26px) url(#candle-wave-flare) !important;
+  animation: candle-gust 1.6s ease-out !important;
+}
+@keyframes candle-gust {
+  0%   { transform: translate(0, 0) scale(1); }
+  20%  { transform: translate(8px, -12px) scale(1.05); }
+  45%  { opacity: 0.9; transform: translate(-6px, 7px) scale(1.02); }
+  70%  { transform: translate(4px, -5px) scale(1.04); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes candle-pulse {
+  0%, 100% { opacity: 0.7; }
+  50%       { opacity: 1; }
+}
+.candle-pulsing {
+  animation: candle-pulse 1.5s ease-in-out infinite !important;
+}
+
+/* Page navigation — back at top, forward at bottom */
+.page-nav {
+  display: block;
+  width: 100%;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--manuscript-ink-dim);
+  letter-spacing: 0.08em;
+  padding: 10px 0;
+  opacity: 0.55;
+  transition: opacity 0.2s ease;
+}
+.page-nav:hover {
+  opacity: 1;
+}
+.page-nav--back {
+  text-align: left;
+  margin-bottom: 16px;
+}
+.page-nav--forward {
+  text-align: right;
+  margin-top: 16px;
+}
+
+.scribe-wait {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--manuscript-ink-dim);
+  letter-spacing: 0.06em;
+  margin: 0 0 20px;
+  animation: scribe-pulse 2.4s ease-in-out infinite;
+}
+@keyframes scribe-pulse {
+  0%, 100% { opacity: 0.45; }
+  50%      { opacity: 0.9; }
+}
+
+.turn-error {
+  font-style: italic;
+  color: var(--manuscript-ink-dim);
+  opacity: 0.85;
+}
+
+.start-error {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--manuscript-ink-dim);
+  margin-top: 18px;
 }

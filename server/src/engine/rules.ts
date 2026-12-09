@@ -15,7 +15,6 @@ export const RULES = {
     baseDC: 13,
   },
   movement: {
-    // "must be a real exit" — validated against DB in move_player, not here
   },
   inventory: {
     cap: 10,

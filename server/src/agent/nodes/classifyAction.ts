@@ -4,8 +4,10 @@ import { ACTION_TYPES } from "../../engine/rules.js";
 import { GraphState } from "../state.js";
 
 const model = new ChatGoogleGenerativeAI({
-  model: "gemini-2.5-flash",
-  apiKey: process.env.GEMINI_API_KEY,
+  model: "gemini-3.5-flash-lite",
+  maxRetries: 1,
+  // MINIMAL is valid for Gemini 3.x but missing from @langchain/google-genai types
+  thinkingConfig: { thinkingLevel: "MINIMAL" as "LOW" },
 });
 
 const classificationSchema = z.object({

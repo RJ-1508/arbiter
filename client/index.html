@@ -8,10 +8,26 @@
       rel="stylesheet"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>client</title>
+    <title>Arbiter</title>
   </head>
   <body>
     <div id="root"></div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <filter id="candle-wave" x="-25%" y="-25%" width="150%" height="150%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.007 0.011" numOctaves="2" seed="8" result="noise">
+            <animate attributeName="baseFrequency" dur="18s" values="0.007 0.011; 0.012 0.008; 0.009 0.013; 0.007 0.011" repeatCount="indefinite" />
+          </feTurbulence>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="90" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        <filter id="candle-wave-flare" x="-30%" y="-30%" width="160%" height="160%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.009 0.014" numOctaves="2" seed="3" result="noise">
+            <animate attributeName="baseFrequency" dur="2.4s" values="0.009 0.014; 0.016 0.010; 0.009 0.014" repeatCount="indefinite" />
+          </feTurbulence>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="170" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+    </svg>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

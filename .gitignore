@@ -3,11 +3,15 @@ dist/
 .env
 *.env.local
 
-# Claude Code
-CLAUDE.md
-SKILLS.md
-
 /generated/prisma
 
-# Local context docs
-CODEBASE_SUMMARY.md
+# Claude Code config
+.claude/
+
+# Local docs: CLAUDE.md, SKILLS.md, audits, diagnoses, reports, etc.
+# Every markdown file is local-only except the READMEs.
+*.md
+!README.md
+
+# Benchmarks, diagnostics, and their results
+server/benchmarks/

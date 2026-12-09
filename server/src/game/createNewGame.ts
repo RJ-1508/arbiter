@@ -1,9 +1,9 @@
 import { prisma } from "../db.js";
 import seedData from "../content/adventure.seed.json" with { type: "json" };
 
-export async function createNewGame(): Promise<string> {
+export async function createNewGame(): Promise<{ gameId: string; openingNarration: string; locationName: string }> {
   try {
-    return await prisma.$transaction(async (tx) => {
+    const gameId = await prisma.$transaction(async (tx) => {
       const game = await tx.game.create({
         data: {
           status: "active",
@@ -93,7 +93,21 @@ export async function createNewGame(): Promise<string> {
       });
 
       return game.id;
+    }, { maxWait: 10_000, timeout: 15_000 });
+
+    await prisma.turn.create({
+      data: {
+        gameId,
+        turnNumber: 0,
+        playerInput: "",
+        actionType: "meta",
+        narrative: seedData.openingNarration,
+        toolCalls: [],
+      },
     });
+
+    const startLocation = seedData.locations.find((l) => l.key === seedData.startLocationKey);
+    return { gameId, openingNarration: seedData.openingNarration, locationName: startLocation?.name ?? "" };
   } catch (error) {
     console.error("createNewGame failed:", error);
     throw error;

@@ -2,15 +2,13 @@ import { GraphState } from "../state.js";
 import { prisma } from "../../db.js";
 import { Prisma } from "@prisma/client";
 
-// This interface IS the contract — mirror it against what your six handlers
-// actually put in proposedStateChanges. The key names must agree.
 interface ProposedStateChanges {
   npcId?: string;
   npcHp?: number;
   newDisposition?: string;
-  dialogueAppend?: { speaker: string; text: string }; // decision-dependent — see note below
+  dialogueAppend?: { speaker: string; text: string };
   newLocationId?: string;
-  playerHp?: number; // NOT in your handover doc's key list — confirm a handler emits it
+  playerHp?: number;
   addItem?: { name: string; itemType: string; quantity?: number };
   removeItemId?: string;
 }
@@ -33,7 +31,6 @@ export async function persist(
       await tx.npc.update({ where: { id: changes.npcId }, data: npcData });
     }
 
-    // NPC dialogue line — OPTIONAL, decide first (see note)
     if (changes.npcId && changes.dialogueAppend) {
       const npc = loadedState.npcs.find((n: any) => n.id === changes.npcId);
       const history = (
@@ -82,8 +79,14 @@ export async function persist(
       await tx.inventoryItem.delete({ where: { id: changes.removeItemId } });
     }
 
-    // Always append the turn row (1-indexed — this is the fix)
-    const turnNumber = (await tx.turn.count({ where: { gameId } })) + 1;
+    // Always append the turn row. Derive from max(turnNumber), not count():
+    // createNewGame seeds an opening row at turnNumber 0, which count() would
+    // include — making the first real turn 2 instead of 1.
+    const { _max } = await tx.turn.aggregate({
+      where: { gameId },
+      _max: { turnNumber: true },
+    });
+    const turnNumber = (_max.turnNumber ?? 0) + 1;
     await tx.turn.create({
       data: {
         gameId,

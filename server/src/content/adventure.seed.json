@@ -2,6 +2,7 @@
   "title": "The Sunken Vault",
   "winCondition": { "type": "reach_location", "locationKey": "vault" },
   "startLocationKey": "entrance",
+  "openingNarration": "The passage slopes downward into darkness. Water drips from somewhere ahead, each drop echoing off stone worn smooth by centuries. You stand at the mouth of a collapsed entrance — rubble chokes the passage behind you, and the only way is forward, into the dark. A draft from the north carries the smell of damp stone and something older.",
   "player": {
     "maxHp": 30,
     "stats": { "strength": 2, "agility": 3, "charisma": 1, "intelligence": 2 }

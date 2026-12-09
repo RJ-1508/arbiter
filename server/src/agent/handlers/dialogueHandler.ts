@@ -6,11 +6,21 @@ import { rollDice } from "../tools/rollDice.js";
 export async function dialogueHandler(state: typeof GraphState.State) {
   const { loadedState, actionParams, playerInput } = state;
 
-  const targetName = actionParams.target as string;
-  const npc = loadedState.npcs.find(
-    (n: any) =>
-      n.name === targetName && n.locationId === loadedState.currentLocation.id,
-  );
+  const targetName =
+    typeof actionParams.target === "string"
+      ? actionParams.target.trim().toLowerCase()
+      : "";
+  const npc = targetName
+    ? loadedState.npcs.find((n: any) => {
+        if (n.locationId !== loadedState.currentLocation.id) return false;
+        const name = (n.name as string).trim().toLowerCase();
+        return (
+          targetName === name ||
+          targetName.includes(name) ||
+          name.includes(targetName)
+        );
+      })
+    : undefined;
   if (!npc) {
     return {
       toolResults: [{ ok: false, reason: "target_not_found" }],
